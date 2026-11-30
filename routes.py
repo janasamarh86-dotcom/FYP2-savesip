@@ -544,6 +544,10 @@ def register():
         return redirect(url_for("dashboard"))
 
     form = RegistrationForm()
+    # validate_on_submit() runs every rule in RegistrationForm on the server
+    # (valid email with a real domain, strong password, free username and
+    # email). If any rule fails, nothing is saved and the page is shown again
+    # with each error under its field.
     if form.validate_on_submit():
         user = User(username=form.username.data, email=form.email.data)
         user.set_password(form.password.data)

@@ -10,6 +10,7 @@ import calendar
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+from email_validator import EmailNotValidError, EmailUndeliverableError, validate_email
 from flask_wtf import FlaskForm
 from sqlalchemy import func
 from wtforms import (
@@ -180,24 +181,72 @@ def _date_field():
     )
 
 
+# A strong password: at least one letter, one number and one special symbol
+# (any character that is not a letter, a number or a space, e.g. ! @ # $ % ^ & *)
+STRONG_PASSWORD_PATTERN = r"^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d\s]).+$"
+PASSWORD_RULES = "At least 8 characters, with a letter, a number and a symbol (e.g. ! @ # $ % ^ & *)."
+
+
 def _new_password_field(label="Password"):
-    """Password rules for registering and for resetting a password."""
+    """Password rules for registering and for resetting a password. Checked
+    on the server, so they apply even if the browser's checks are bypassed."""
+    message = "Please enter a password."
     return PasswordField(
         label,
         validators=[
-            DataRequired(),
-            Length(min=8, message="Password must be at least 8 characters."),
+            DataRequired(message=message),
+            Length(min=8, message="Password must be at least 8 characters long."),
             MaxBytes(BCRYPT_MAX_BYTES, message="Password is too long (maximum 72 bytes)."),
-            Regexp(r"^(?=.*[A-Za-z])(?=.*\d).+$",
-                   message="Password must contain at least one letter and one number."),
+            Regexp(STRONG_PASSWORD_PATTERN,
+                   message="Password must include at least one letter, one number and one "
+                           "special symbol (e.g. ! @ # $ % ^ & *)."),
         ],
+        description=PASSWORD_RULES,  # shown under the field as help text
+        render_kw={"data-required-message": message},
     )
 
 
 def _confirm_password_field(label="Confirm Password"):
+    message = "Please type your password again."
     return PasswordField(
         label,
-        validators=[DataRequired(), EqualTo("password", message="Passwords must match.")],
+        validators=[DataRequired(message=message),
+                    EqualTo("password", message="Passwords must match.")],
+        render_kw={"data-required-message": message},
+    )
+
+
+def email_domain_exists(form, field):
+    """Reject an email whose domain does not exist or cannot receive email,
+    e.g. a typo such as "gmail.con", or "test.com". The domain is looked up
+    in DNS. If the lookup itself cannot be done (e.g. a DNS timeout), the
+    address is accepted rather than blocking the user."""
+    if not field.data or field.errors:
+        return  # empty or badly formed: Email() has already said so
+    try:
+        validate_email(field.data, check_deliverability=True)
+    except EmailUndeliverableError:
+        domain = field.data.rpartition("@")[2]
+        raise ValidationError(f'The email domain "{domain}" does not exist or cannot receive '
+                              f"email. Please check it for a typo.")
+    except EmailNotValidError:
+        raise ValidationError("Please enter a valid email address, e.g. name@gmail.com.")
+
+
+def _email_field(check_domain=False):
+    """An email address (shown as type="email" in the browser).
+    check_domain=True (used when registering) also checks that the domain
+    can receive email; see email_domain_exists()."""
+    message = "Please enter your email address."
+    return EmailField(
+        "Email",
+        filters=[_strip],
+        validators=[
+            DataRequired(message=message),
+            Email(message="Please enter a valid email address, e.g. name@gmail.com."),
+            Length(max=120, message="Email must be 120 characters or fewer."),
+        ] + ([email_domain_exists] if check_domain else []),
+        render_kw={"data-required-message": message},
     )
 
 
@@ -210,17 +259,14 @@ class RegistrationForm(FlaskForm):
         "Username",
         filters=[_strip],
         validators=[
-            DataRequired(),
-            Length(min=3, max=30),
+            DataRequired(message="Please choose a username."),
+            Length(min=3, max=30, message="Username must be 3 to 30 characters long."),
             Regexp(r"^[A-Za-z0-9_]+$",
                    message="Username can only contain letters, numbers and underscores."),
         ],
+        render_kw={"data-required-message": "Please choose a username."},
     )
-    email = EmailField(
-        "Email",
-        filters=[_strip],
-        validators=[DataRequired(), Email(), Length(max=120)],
-    )
+    email = _email_field(check_domain=True)
     password = _new_password_field()
     confirm_password = _confirm_password_field()
     submit = SubmitField("Register")
@@ -238,11 +284,7 @@ class RegistrationForm(FlaskForm):
 
 
 class LoginForm(FlaskForm):
-    email = EmailField(
-        "Email",
-        filters=[_strip],
-        validators=[DataRequired(), Email(), Length(max=120)],
-    )
+    email = _email_field()
     password = PasswordField(
         "Password",
         validators=[
@@ -258,11 +300,7 @@ class LoginForm(FlaskForm):
 
 class RequestResetForm(FlaskForm):
     """Forgot Password: the email of the account to reset."""
-    email = EmailField(
-        "Email",
-        filters=[_strip],
-        validators=[DataRequired(), Email(), Length(max=120)],
-    )
+    email = _email_field()
     submit = SubmitField("Send Reset Link")
 
 
