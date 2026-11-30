@@ -318,14 +318,47 @@
     // message underneath (data-required-message from forms.py). The server
     // checks again, so the rule holds even without JavaScript.
     function feedbackFor(field) {
-      let feedback = field.parentNode.querySelector(".invalid-feedback");
+      // A password field sits in a box with its eye button, so its message
+      // goes under the box rather than inside it
+      const box = field.closest(".ss-password") || field;
+      let feedback = box.parentNode.querySelector(".invalid-feedback");
       if (!feedback) {
         feedback = document.createElement("div");
         feedback.className = "invalid-feedback";
-        field.insertAdjacentElement("afterend", feedback);
+        box.insertAdjacentElement("afterend", feedback);
       }
       return feedback;
     }
+
+    // Eye button on password fields (render_field in _macros.html): switches
+    // the field between hidden (password) and visible (text)
+    document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+      const input = document.getElementById(button.getAttribute("aria-controls"));
+      const icon = button.querySelector("i");
+      if (!input) return;
+
+      function setVisible(visible) {
+        const label = visible ? "Hide password" : "Show password";
+        input.type = visible ? "text" : "password";
+        icon.className = "bi " + (visible ? "bi-eye-slash" : "bi-eye");
+        button.setAttribute("aria-label", label);
+        button.setAttribute("aria-pressed", String(visible));
+        button.title = label;
+      }
+
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        setVisible(input.type === "password");
+        // Keep typing where the user left off
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+      // Hide it again before sending, so the browser never saves the
+      // password as ordinary text in its form history
+      if (input.form) {
+        input.form.addEventListener("submit", function () { setVisible(false); });
+      }
+    });
 
     document.querySelectorAll("form[data-validate]").forEach(function (form) {
       form.addEventListener("submit", function (event) {

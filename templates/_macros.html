@@ -9,7 +9,8 @@
     Renders a WTForms field with Bootstrap 5 classes, its label, optional
     help text, an optional input prefix (e.g. "RM") and any validation
     errors. Extra keyword arguments become HTML attributes, e.g.
-    render_field(form.email, autocomplete="email").
+    render_field(form.email, autocomplete="email"). Password fields get an
+    eye button that shows or hides what is typed.
 #}
 {% macro render_field(field, help=None, prefix=None) %}
   {% set help_id = field.id ~ "-help" %}
@@ -34,7 +35,20 @@
     {% endset %}
     <div class="mb-3">
       {{ field.label(class="form-label fw-semibold") }}
-      {% if prefix %}
+      {% if field.type == "PasswordField" %}
+        {# Eye button inside the box shows or hides what is typed (script in
+           base.html). Hidden until that script runs, so it never appears
+           without JavaScript. #}
+        <div class="ss-password">
+          {{ control }}
+          <button type="button" class="ss-password-toggle" data-password-toggle
+                  aria-controls="{{ field.id }}" aria-label="Show password" aria-pressed="false"
+                  title="Show password" hidden>
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        {{ errors }}
+      {% elif prefix %}
         <div class="input-group has-validation">
           <span class="input-group-text">{{ prefix }}</span>
           {{ control }}

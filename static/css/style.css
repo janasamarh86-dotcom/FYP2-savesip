@@ -196,6 +196,66 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   font-weight: 600;
 }
 
+/* Password field with a show / hide eye button inside it, on the right
+   (render_field in _macros.html) */
+.ss-password {
+  position: relative;
+}
+
+.ss-password .form-control {
+  padding-right: 3rem;
+}
+
+/* Bootstrap's red "!" error icon sits just left of the eye instead of under it */
+.ss-password .form-control.is-invalid {
+  padding-right: 5rem;
+  background-position: right 2.9rem center;
+}
+
+/* Edge's own reveal button would give the field a second eye */
+.ss-password .form-control::-ms-reveal,
+.ss-password .form-control::-ms-clear {
+  display: none;
+}
+
+.ss-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--ss-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.ss-password-toggle:hover,
+.ss-password-toggle[aria-pressed="true"] {
+  color: var(--ss-violet);
+  background-color: #f3f1fd;
+}
+
+.ss-password-toggle:focus-visible {
+  outline: 0;
+  color: var(--ss-violet);
+  box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.25);
+}
+
+/* The error message sits under the box, so Bootstrap's ".is-invalid ~"
+   rule cannot reach it */
+.ss-password:has(> .is-invalid) ~ .invalid-feedback {
+  display: block;
+}
+
 .progress {
   background-color: #ebe8f8;
   border-radius: 999px;
