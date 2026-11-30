@@ -60,6 +60,11 @@
 body {
   background-color: var(--ss-surface);
   -webkit-font-smoothing: antialiased;
+  /* Safety net: nothing may make a phone screen scroll sideways. The real
+     causes are fixed below (see "Keep pages within the screen width").
+     Set on body only, so the page itself still scrolls and the sticky
+     navbar keeps working. */
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
@@ -88,6 +93,22 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 /* Lets a flex child shrink, so long text wraps or truncates instead of overflowing */
 .min-w-0 {
   min-width: 0;
+}
+
+/* Keep pages within the screen width ------------------------------------ */
+
+/* Charts (Chart.js canvases) never grow wider than their card */
+canvas {
+  max-width: 100%;
+}
+
+/* A table's hidden "Actions" header label (.visually-hidden) is positioned
+   absolutely. Without a positioned box around the table it was placed
+   against the page instead and stretched the page past the right edge of
+   a phone screen. The table's scroll box now contains it. */
+.table-responsive,
+.rpt-table-wrap {
+  position: relative;
 }
 
 .ss-eyebrow {
@@ -1007,6 +1028,10 @@ main {
   font-size: 1.15rem;
 }
 
+.ss-stat-card > div {
+  min-width: 0;
+}
+
 .ss-stat-label {
   font-size: 0.78rem;
   color: var(--ss-muted);
@@ -1016,6 +1041,22 @@ main {
   font-size: 1.15rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;  /* last resort for very large amounts */
+}
+
+/* Phones: two stat cards share a row, so the icon goes above the figures
+   to leave room for amounts such as RM6,182.80 */
+@media (max-width: 575.98px) {
+  .ss-stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.9rem;
+  }
+
+  .ss-stat-value {
+    font-size: 1.05rem;
+  }
 }
 
 /* Colours for each kind of suggestion */
@@ -1105,6 +1146,12 @@ main {
 
 .ss-tip-details li:first-child {
   margin-top: 0.4rem;
+}
+
+/* Long notes (e.g. a pasted link) wrap instead of pushing the amount off screen */
+.ss-tip-details li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* "How SaveSip reads your notes" panel */
@@ -1403,6 +1450,12 @@ main {
   white-space: nowrap;
 }
 
+/* A single sentence (e.g. "You have spent more than you earned" under the
+   Balance) may wrap, so it never runs past a narrow card */
+.ss-donut-key span:only-child {
+  white-space: normal;
+}
+
 .ss-dot {
   display: inline-block;
   width: 0.55rem;
@@ -1518,6 +1571,9 @@ main {
  * --------------------------------------------------------------------- */
 .ss-plan-list {
   display: grid;
+  /* One column no wider than the card: a long title is cut short with "…"
+     instead of widening the grid past the screen */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
 }
 

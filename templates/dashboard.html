@@ -76,7 +76,7 @@
        hover a ring for the amounts) -->
   {% set positive = balance >= 0 %}
   <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-12 col-xl-4">
       <div class="card border-0 shadow-sm h-100">
         <div class="card-body d-flex align-items-center gap-3">
           <div class="ss-donut">
@@ -85,7 +85,7 @@
           </div>
           <div class="min-w-0">
             <div class="text-muted small">Total Income</div>
-            <div class="h4 fw-bold mb-0 text-success">{{ total_income|rm }}</div>
+            <div class="h4 fw-bold mb-0 text-nowrap text-success">{{ total_income|rm }}</div>
             <div class="small text-muted">
               {% if carried_over %}
                 {# Month view: money left over from earlier months is still available #}
@@ -97,7 +97,7 @@
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-xl-4">
       <div class="card border-0 shadow-sm h-100">
         <div class="card-body d-flex align-items-center gap-3">
           <div class="ss-donut">
@@ -106,7 +106,7 @@
           </div>
           <div class="min-w-0">
             <div class="text-muted small">Total Expenses</div>
-            <div class="h4 fw-bold mb-0 text-danger">{{ total_expenses|rm }}</div>
+            <div class="h4 fw-bold mb-0 text-nowrap text-danger">{{ total_expenses|rm }}</div>
             <div class="ss-donut-key">
               <span><i class="ss-dot ss-dot-essential"></i>{{ type_totals["Essential"]|rm }} essential</span>
               <span><i class="ss-dot ss-dot-want"></i>{{ type_totals["Luxury"]|rm }} wants</span>
@@ -116,7 +116,7 @@
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-xl-4">
       <div class="card border-0 shadow-sm h-100">
         <div class="card-body d-flex align-items-center gap-3">
           <div class="ss-donut">
@@ -125,7 +125,7 @@
           </div>
           <div class="min-w-0">
             <div class="text-muted small">Balance</div>
-            <div class="h4 fw-bold mb-0 {{ 'text-primary' if positive else 'text-danger' }}">{{ balance|rm }}</div>
+            <div class="h4 fw-bold mb-0 text-nowrap {{ 'text-primary' if positive else 'text-danger' }}">{{ balance|rm }}</div>
             <div class="ss-donut-key">
               {% if not positive %}
                 <span><i class="ss-dot ss-dot-spent"></i>You have spent more than you earned</span>
