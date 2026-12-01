@@ -610,7 +610,7 @@ def logout():
 # SaveSip has no email service, so sending the reset email is simulated: the
 # link that would be emailed is shown in a message on the login page instead.
 
-RESET_SENT_MESSAGE = "If an account exists for that email, a password reset link has been sent to it."
+RESET_SENT_MESSAGE = "If an account exists for that email, a password reset link has been generated."
 
 
 @app.route("/reset_request", methods=["GET", "POST"])
@@ -625,10 +625,11 @@ def reset_request():
             reset_url = url_for("reset_password", token=user.get_reset_token())
             # Markup lets the message contain a link; Markup.format escapes the URL
             flash(Markup(
-                "{} <strong>For this demo</strong> (no real email is sent), "
-                '<a href="{}" class="alert-link">click here to reset your password</a>. '
-                "The link works once and expires in 30 minutes."
-            ).format(RESET_SENT_MESSAGE, reset_url), "info")
+                "If an account exists for that email, a password reset link has been generated. "
+                "[System Note: External email delivery is disabled for this prototype. "
+                '<a href="{}" class="alert-link">Click here</a> to access the secure reset link.] '
+                "The link expires in 30 minutes."
+            ).format(reset_url), "info")
         else:
             flash(RESET_SENT_MESSAGE, "info")
         return redirect(url_for("login"))
